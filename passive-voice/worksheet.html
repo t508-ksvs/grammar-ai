@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>被動語態 (Passive Voice) 雙模式課堂評量 e指書學習單 (v2)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#f0f7fc;color:#1e293b;font-family:"Times New Roman","標楷體","DFKai-SB","BiauKai",serif;font-size:14pt;line-height:1.55}
+.page-container{display:flex;flex-direction:column;align-items:center;gap:24px;padding:68px 16px 48px}
+.page{position:relative;width:210mm;min-height:295mm;background:#fff;padding:13mm 15mm 11mm;box-shadow:0 8px 28px rgba(15,76,129,.12);border-radius:6px;display:flex;flex-direction:column}
+
+/* 頁首與學生欄位 */
+.ws-header{border-bottom:2.5px solid #0284c7;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.ws-title{font-size:19pt;font-weight:bold;color:#0f4c81;letter-spacing:.5px}
+.ws-sub{font-size:11pt;color:#64748b;margin-top:2px}
+.stu-bar{display:flex;gap:14px;font-size:12.5pt;color:#1e293b}
+.stu-bar span{display:inline-block;width:54px;border-bottom:1px solid #334155}
+
+/* 核心觀念錨點小卡 */
+.anchor-box{background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;padding:8px 14px;margin-bottom:12px;font-size:12.5pt;display:flex;justify-content:space-between;gap:12px}
+.anchor-box b{color:#0369a1}
+
+/* 大題橫幅 */
+.sec-banner{background:linear-gradient(90deg,#0284c7,#0369a1);color:#fff;font-size:13.5pt;font-weight:bold;padding:4px 12px;border-radius:6px;margin:8px 0 8px}
+
+/* 題目區塊（零干擾提示字） */
+.qa-block{padding:5px 8px;border-radius:6px;cursor:pointer;transition:background .15s;margin-bottom:3px}
+.qa-block:hover{background:#f8fafc}
+.q-line{display:flex;align-items:baseline;gap:8px}
+.q-no{font-weight:bold;color:#0f4c81;min-width:26px}
+.ans-blank{display:inline-block;min-width:148px;border-bottom:1.5px solid #334155;text-align:center;padding:0 6px;margin:0 3px;font-weight:bold;color:transparent;transition:color .2s}
+.ans-blank.short{min-width:86px}
+.ans-blank.wide{min-width:195px}
+.ans-note{font-size:11pt;color:transparent;margin-left:6px;font-weight:bold}
+
+.show-ans .ans-blank,.qa-block.show-one .ans-blank{color:#dc2626 !important}
+.show-ans .ans-note,.qa-block.show-one .ans-note{color:#0284c7 !important}
+
+/* 選擇題排版 */
+.mc-row{display:flex;align-items:flex-start;gap:8px}
+.mc-bracket{font-weight:bold;min-width:58px;color:#1e293b}
+.ans-slot{display:inline-block;min-width:22px;text-align:center;color:transparent;font-weight:bold}
+.show-ans .ans-slot,.qa-block.show-one .ans-slot{color:#dc2626 !important}
+.choices-stack{margin-left:66px;margin-top:2px;display:flex;flex-direction:column;gap:1px;font-size:13pt}
+.correct-choice{display:inline-block;padding:0 4px}
+.show-ans .correct-choice,.qa-block.show-one .correct-choice{color:#dc2626 !important;font-weight:bold !important;background:#fef2f2 !important;border:1.5px solid #dc2626 !important;border-radius:10px !important}
+
+/* 申論手寫留白框（3~4 行純淨空間，無提示字） */
+.calc-workspace{min-height:82px;margin:6px 0 4px 26px;padding:8px 12px;border:1px dashed #94a3b8;border-radius:6px;background:#f8fafc}
+.calc-solution{color:transparent;font-size:12.5pt;line-height:1.5}
+.show-ans .calc-solution,.qa-block.show-one .calc-solution{color:#dc2626 !important;font-weight:bold}
+
+.page-footer{margin-top:auto;padding-top:6px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:10.5pt;color:#64748b}
+
+/* 畫布 */
+.drawing-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+body.pen-mode .drawing-canvas{pointer-events:auto;cursor:crosshair}
+
+/* 純 Emoji 懸浮工具列 */
+.classroom-toolbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);border:1px solid #cbd5e1;border-radius:999px;padding:6px 14px;box-shadow:0 6px 22px rgba(15,23,42,.14);font-family:"Segoe UI Emoji","Microsoft JhengHei",sans-serif}
+.tool-btn{border:none;background:transparent;font-size:20px;width:38px;height:38px;border-radius:50%;cursor:pointer}
+.tool-btn:hover{background:#e0f2fe}.tool-btn.active{background:#bae6fd}
+.toolbar-divider{width:1px;height:20px;background:#cbd5e1;margin:0 2px}
+.pen-options{display:none;align-items:center;gap:6px}
+.pen-options.open{display:flex}
+.color-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
+.color-dot.active{box-shadow:0 0 0 3px #0284c7}
+.size-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-size:12px;padding:2px 7px;cursor:pointer}
+.size-btn.active{background:#0284c7;color:#fff}
+.toc-menu{display:none;position:absolute;top:46px;left:0;width:270px;background:#fff;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.2);padding:8px;font-size:14px}
+.toc-menu.open{display:block}
+.toc-menu-title{font-size:12px;color:#64748b;padding:4px 8px 6px;font-weight:bold}
+.toc-menu-item{display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;cursor:pointer}
+.toc-menu-item:hover{background:#e0f2fe}
+.toc-page-badge{font-size:11px;background:#f1f5f9;color:#0f4c81;padding:2px 6px;border-radius:6px;font-weight:bold}
+
+@media screen and (max-width: 900px){
+  .page-container{padding:64px 10px 32px;gap:16px}
+  .page{width:100%;min-height:auto;padding:18px 14px;border-radius:12px}
+  .ws-header,.anchor-box,.stu-bar{flex-direction:column;align-items:flex-start;gap:8px}
+  .ws-title{font-size:16pt}
+  .choices-stack{margin-left:16px}
+  .calc-workspace{margin-left:0}
+  .classroom-toolbar{top:8px;padding:4px 10px;gap:2px;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
+  .tool-btn{width:34px;height:34px;font-size:17px}
+  .toc-menu{width:min(280px,calc(100vw - 24px))}
+}
+
+@media print{
+  @page{size:A4 portrait;margin:10mm 12mm}
+  html,body{width:100% !important;height:auto !important;background:transparent !important;padding:0 !important;margin:0 !important}
+  .no-print,.classroom-toolbar,.drawing-canvas,.toc-menu{display:none !important}
+  .page-container{display:block !important;padding:0 !important;margin:0 !important}
+  .page{box-sizing:border-box !important;margin:0 !important;box-shadow:none !important;width:100% !important;height:275mm !important;max-height:275mm !important;padding:0 !important;page-break-after:always !important;break-after:page !important;page-break-inside:avoid !important;break-inside:avoid !important;display:flex !important;flex-direction:column !important;justify-content:flex-start !important;overflow:hidden !important}
+  .page:last-of-type{page-break-after:avoid !important;break-after:avoid !important}
+  .ans-blank,.ans-slot,.ans-note{color:transparent !important}
+  .correct-choice{color:inherit !important;font-weight:normal !important;border:none !important;background:transparent !important;padding:0 !important}
+  .calc-workspace{border:1px dashed #94a3b8 !important;background:transparent !important;min-height:80px !important}
+  .calc-solution{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="classroom-toolbar no-print">
+  <div style="position:relative">
+    <button class="tool-btn" id="tocBtn" onclick="toggleTocMenu(event)" title="章節目錄導覽">📑</button>
+    <div class="toc-menu" id="tocMenu">
+      <div class="toc-menu-title">📖 課堂評量章節目錄</div>
+      <div class="toc-menu-item" onclick="jumpTo('page-1')"><span>一、講義七大句型實戰</span><span class="toc-page-badge">P.1</span></div>
+      <div class="toc-menu-item" onclick="jumpTo('sec-2')"><span>二、否定與疑問句變身</span><span class="toc-page-badge">P.1</span></div>
+      <div class="toc-menu-item" onclick="jumpTo('page-2')"><span>三、語感直覺選擇題</span><span class="toc-page-badge">P.2</span></div>
+      <div class="toc-menu-item" onclick="jumpTo('sec-4')"><span>四、大考與真實語料素養</span><span class="toc-page-badge">P.2</span></div>
+    </div>
+  </div>
+  <button class="tool-btn" id="toggleAllAnsBtn" onclick="toggleAllAnswers()" title="一鍵全開/全隱全卷答案"><span id="ansIcon">👁️</span></button>
+  <button class="tool-btn" id="penBtn" onclick="togglePenMode()" title="螢光筆/板書筆">✏️</button>
+  <div class="pen-options" id="penOptions">
+    <span class="color-dot active" style="background:#facc15" onclick="setPenColor('rgba(250,204,21,0.45)',this)" title="螢光黃"></span>
+    <span class="color-dot" style="background:#ef4444" onclick="setPenColor('rgba(239,68,68,0.85)',this)" title="紅筆"></span>
+    <span class="color-dot" style="background:#3b82f6" onclick="setPenColor('rgba(37,99,235,0.85)',this)" title="藍筆"></span>
+    <span class="color-dot" style="background:#10b981" onclick="setPenColor('rgba(16,185,129,0.85)',this)" title="綠筆"></span>
+    <div style="width:1px;height:14px;background:#cbd5e1;margin:0 2px"></div>
+    <button class="size-btn active" onclick="setPenSize(4,this)">細</button>
+    <button class="size-btn" onclick="setPenSize(10,this)">中</button>
+    <button class="size-btn" onclick="setPenSize(20,this)">粗</button>
+  </div>
+  <button class="tool-btn" onclick="clearAllDrawings()" title="清除畫筆">🧹</button>
+  <div class="toolbar-divider"></div>
+  <button class="tool-btn" onclick="window.print()" title="列印為學生純淨 A4 評量卷">🖨️</button>
+</div>
+
+<div class="page-container">
+
+  <!-- ==================== A4 第 1 頁 ==================== -->
+  <div class="page" id="page-1">
+    <div class="ws-header">
+      <div>
+        <div class="ws-title">Passive Voice 被動語態｜課堂特訓評量單</div>
+        <div class="ws-sub">動詞系統二（配合文法講義 P.19–P.20）｜Ms. Chiuyun Chang</div>
+      </div>
+      <div class="stu-bar">
+        <div>班級：<span></span></div>
+        <div>座號：<span></span></div>
+        <div>姓名：<span></span></div>
+      </div>
+    </div>
+
+    <div class="anchor-box">
+      <div>🎬 <b>口訣一</b>：焦點在誰，誰當主詞</div>
+      <div>⚡ <b>口訣二</b>：時態風暴，be 動詞扛（注意時間數量）</div>
+      <div>🧥 <b>口訣三</b>：無名推手，隱形斗篷</div>
+    </div>
+
+    <div class="sec-banner">一、基本功與時態替身修練：主動改被動（每格填入正確的 be + p.p. 結構）</div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">1.</span><span>I eat an apple every day. ➔ An apple <span class="ans-blank">is eaten</span> by me every day.<span class="ans-note">[現在簡單]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">2.</span><span>I feed LW five meals a day. ➔ LW <span class="ans-blank">is fed</span> five meals a day by me.<span class="ans-note">[feed-fed-fed]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">3.</span><span>Mary helped this poor boy. ➔ This poor boy <span class="ans-blank">was helped</span> by Mary.<span class="ans-note">[過去簡單]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">4.</span><span>We will finish our work tomorrow. ➔ Our work <span class="ans-blank wide">will be finished</span> by us tomorrow.<span class="ans-note">[未來簡單]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">5.</span><span>He has done his homework. ➔ His homework <span class="ans-blank wide">has been done</span> by him.<span class="ans-note">[現在完成]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">6.</span><span>John has returned the books. ➔ The books <span class="ans-blank wide">have been returned</span> by John.<span class="ans-note">[複數換 have!]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">7.</span><span>I was cleaning the room. ➔ The room <span class="ans-blank wide">was being cleaned</span> by me.<span class="ans-note">[過去進行]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">8.</span><span>People can watch the game on TV. ➔ The game <span class="ans-blank wide">can be watched</span> on TV.<span class="ans-note">[助動詞被動]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">9.</span><span>We should paint the house. ➔ The house <span class="ans-blank wide">should be painted</span>.<span class="ans-note">[should be + pp]</span></span></div>
+    </div>
+
+    <div class="sec-banner" id="sec-2">二、進階完成式、否定句與疑問句被動變身（講義 P.20 核心題）</div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">10.</span><span>My car <span class="ans-blank wide">has been towed</span> (tow) away many times by the police.</span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">11.</span><span>The modern Olympic Games <span class="ans-blank wide">have been held</span> (hold) since 1896.<span class="ans-note">[複數+since]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">12.</span><span>He doesn’t teach English. ➔ English <span class="ans-blank wide">is not taught</span> by him.<span class="ans-note">[現在否定]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">13.</span><span>He didn’t study English. ➔ English <span class="ans-blank wide">was not studied</span> by him.<span class="ans-note">[過去否定]</span></span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">14.</span><span>Do you write the letter? ➔ <span class="ans-blank short">Is</span> the letter <span class="ans-blank short">written</span> by you?</span></div>
+    </div>
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">15.</span><span>Did anyone find my wallet? ➔ <span class="ans-blank short">Was</span> my wallet <span class="ans-blank short">found</span>?</span></div>
+    </div>
+
+    <div class="page-footer">
+      <span>Passive Voice 被動語態特訓評量單</span>
+      <span>第 1 頁 ／ 共 2 頁</span>
+    </div>
+  </div>
+
+  <!-- ==================== A4 第 2 頁 ==================== -->
+  <div class="page" id="page-2">
+    <div class="ws-header">
+      <div>
+        <div class="ws-title">Passive Voice 被動語態｜語感過招與真實語料素養</div>
+        <div class="ws-sub">主題一致性・大考精選・國際新聞與名人語料應用</div>
+      </div>
+      <div class="stu-bar">
+        <div>得分：<span></span></div>
+      </div>
+    </div>
+
+    <div class="sec-banner">三、導演聚光燈語感判斷：依據上下文焦點，選出最自然道地的句子</div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="mc-row"><span class="mc-bracket">（<span class="ans-slot">B</span>）</span><span><b>16.</b> Do these computers come from Taiwan or Japan?</span></div>
+      <div class="choices-stack">
+        <div>(A) People make them in Taiwan.</div>
+        <div><span class="correct-choice">(B) They are made in Taiwan.</span></div>
+      </div>
+    </div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="mc-row"><span class="mc-bracket">（<span class="ans-slot">A</span>）</span><span><b>17.</b> What happened when the dog saw the bone?</span></div>
+      <div class="choices-stack">
+        <div><span class="correct-choice">(A) The dog ate the bone.</span></div>
+        <div>(B) The bone was eaten by the dog.</div>
+      </div>
+    </div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="mc-row"><span class="mc-bracket">（<span class="ans-slot">B</span>）</span><span><b>18.</b> What happened to the killer?</span></div>
+      <div class="choices-stack">
+        <div>(A) The police arrested him.</div>
+        <div><span class="correct-choice">(B) He was arrested.</span></div>
+      </div>
+    </div>
+
+    <div class="sec-banner" id="sec-4">四、歷屆大考與真實語料素養挑戰（BBC・戴資穎・蔡英文 Threads）</div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">19.</span><span>【學測經典】臺灣的夜市早已被認為足以代表我們的在地文化。</span></div>
+      <div style="margin-left:28px;margin-top:4px">The night markets in Taiwan <span class="ans-blank short">have</span> long <span class="ans-blank short">been</span> <span class="ans-blank">recognized</span> as a symbol of our local culture.</div>
+    </div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">20.</span><span>【統測保甄】Tickets to the basketball game <span class="ans-blank wide">have been sold</span> (sell) out since last Sunday.</span></div>
+    </div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">21.</span><span>【BBC 新聞語料】The Paddington bears <span class="ans-blank wide">have been cleaned</span> (clean) and <span class="ans-blank wide">will be delivered</span> (deliver) to Barnardo’s.</span></div>
+    </div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">22.</span><span>【蔡英文 Threads 貼文】“These changes <span class="ans-blank wide">were never achieved</span> (never / achieve) by one person alone... And our story is still <span class="ans-blank">being written</span> (write).”</span></div>
+    </div>
+
+    <div class="sec-banner">五、寫作觀念簡答題</div>
+
+    <div class="qa-block" onclick="toggleItemAnswer(this)">
+      <div class="q-line"><span class="q-no">23.</span><span>小戴退休時粉絲球員寫下 “You’ll be missed”，寫論文時我們將 “We analyzed the data” 改為 “The data was analyzed”。請用「聚光燈」概念簡述這兩句為何都選擇使用被動語態？</span></div>
+      <div class="calc-workspace">
+        <div class="calc-solution">① 粉絲祝福小戴：將聚光燈聚焦在即將退休的主角小戴身上。<br>② 論文報告寫作：將研究者藏在幕後，讓客觀數據站上舞台建立公信力。</div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>Passive Voice 被動語態特訓評量單</span>
+      <span>第 2 頁 ／ 共 2 頁</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let penColor='rgba(250,204,21,0.45)',penSize=4,drawing=false;
+function toggleItemAnswer(el){if(document.body.classList.contains('pen-mode'))return;el.classList.toggle('show-one')}
+function toggleAllAnswers(){const on=document.body.classList.toggle('show-ans');document.getElementById('ansIcon').textContent=on?'🙈':'👁️'}
+function toggleTocMenu(e){e.stopPropagation();document.getElementById('tocMenu').classList.toggle('open')}
+function jumpTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.getElementById('tocMenu').classList.remove('open')}
+document.addEventListener('click',e=>{if(!e.target.closest('#tocBtn')&&!e.target.closest('#tocMenu'))document.getElementById('tocMenu').classList.remove('open')});
+
+function togglePenMode(){const on=document.body.classList.toggle('pen-mode');document.getElementById('penBtn').classList.toggle('active',on);document.getElementById('penOptions').classList.toggle('open',on)}
+function setPenColor(c,el){penColor=c;document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));el.classList.add('active')}
+function setPenSize(s,el){penSize=s;document.querySelectorAll('.size-btn').forEach(d=>d.classList.remove('active'));el.classList.add('active')}
+function initCanvases(){
+  document.querySelectorAll('.page').forEach(p=>{
+    const cv=document.createElement('canvas');cv.className='drawing-canvas';
+    cv.width=p.offsetWidth;cv.height=p.offsetHeight;p.appendChild(cv);
+    const ctx=cv.getContext('2d');
+    const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.strokeStyle=penColor;ctx.lineWidth=penSize*(penColor.includes('0.45')?3:1);ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=penColor.includes('0.45')?'multiply':'source-over';e.stopPropagation()});
+    cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+    cv.addEventListener('pointerup',()=>drawing=false);
+  });
+}
+addEventListener('load',initCanvases);
+function clearAllDrawings(){document.querySelectorAll('.drawing-canvas').forEach(cv=>cv.getContext('2d').clearRect(0,0,cv.width,cv.height))}
+</script>
+</body>
+</html>
